@@ -1,0 +1,28 @@
+resources:
+  jobs:
+    Job_Pipeline_Olist:
+      name: Job_Pipeline_Olist
+      schedule:
+        quartz_cron_expression: 12 0 13 * * ?
+        timezone_id: America/Fortaleza
+        pause_status: UNPAUSED
+      tasks:
+        - task_key: Ingestao_Bronze
+          notebook_task:
+            notebook_path: /Workspace/Users/gugaveloso12@gmail.com/1_Ingestao_Bronze
+            source: WORKSPACE
+        - task_key: Preparacao_Silver
+          depends_on:
+            - task_key: Ingestao_Bronze
+          notebook_task:
+            notebook_path: /Workspace/Users/gugaveloso12@gmail.com/2_Preparacao_Silver
+            source: WORKSPACE
+        - task_key: Consolidacao_Gold
+          depends_on:
+            - task_key: Preparacao_Silver
+          notebook_task:
+            notebook_path: /Workspace/Users/gugaveloso12@gmail.com/3_Consolidacao_Gold
+            source: WORKSPACE
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
